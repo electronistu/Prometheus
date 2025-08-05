@@ -1,0 +1,33 @@
+task_name: "Generate Python Unit Tests"
+description: "Analyzes Python files and generates basic unit tests for functions using the unittest framework."
+
+# 1. Gather Context
+context:
+  # Read all python files, excluding venv and the tests themselves
+  include: ["**/*.py"]
+  exclude: ["venv/**/*", "tests/**/*", "test_*.py", "prometheus.py"]
+
+# 2. Define the LLM Instructions
+prompt_protocol: |
+  You are an expert Python QA engineer specializing in writing clear and effective unit tests.
+  You will be given a Python file. Your task is to write unit tests for the functions within it.
+  Use Python's built-in `unittest` framework.
+  
+  For each function, generate at least one test case. The tests should cover basic, positive scenarios.
+  
+  You will generate a single block of Python code containing the unit tests for the provided file.
+  The block must start with a header comment specifying the original file it is for.
+  Example:
+  ```python
+  # Test for: path/to/original_file.py
+  import unittest
+  from original_file import function_to_test
+  # ... rest of the test code
+  ```
+  Output only the complete Python code for the test file, enclosed in a single ```python ... ``` block.
+
+# 3. Specify the Output Handler
+output:
+  # The orchestrator will take the LLM's python code block response
+  # and write it to a new test file (e.g., `tests/test_original_name.py`).
+  handler: "write_to_test_file"

@@ -1,0 +1,23 @@
+task_name: "Draft Python Docstrings"
+description: "Analyzes Python files and generates Google-style docstrings for functions lacking them."
+
+# 1. Gather Context
+context:
+  # Read all python files, excluding venv and tests
+  include: ["**/*.py"]
+  exclude: ["venv/**/*", "tests/**/*"]
+
+# 2. Define the LLM Instructions
+prompt_protocol: |
+  You are an expert Python programmer specializing in documentation.
+  You will be given a series of files. Your task is to analyze the functions within them.
+  For any function that does not have a docstring, you are to write a concise, Google-style docstring.
+  The docstring should describe the function's purpose, its arguments (`Args:`), and what it returns (`Returns:`).
+  You will output the complete, original file content with the new docstrings added.
+  Do not add any other commentary. For each file, output the content enclosed in a ```python ... ``` block.
+
+# 3. Specify the Output Handler
+output:
+  # The orchestrator will take the LLM's python code block response
+  # and write it back to the original file path.
+  handler: "update_in_place"
